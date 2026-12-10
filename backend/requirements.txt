@@ -9,6 +9,5 @@ openai>=1.57.0
 websockets>=14.0
 litellm>=1.55.0
 pyyaml>=6.0.2
-pytest>=8.3.0
 # Optional free resume parser (falls back to pdfplumber if missing):
 # docling>=2.0.0

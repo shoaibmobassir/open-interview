@@ -132,14 +132,30 @@ def build_resume_defence_questions(
         if len(questions) >= count:
             break
 
-    while len(questions) < count:
+    generic = [
+        ("Pick the hardest technical decision on your resume and defend it.", "judgment",
+         "What alternatives did you reject and why?"),
+        ("Which line on your resume would you least like to be questioned on, and why?", "self-awareness",
+         "Defend it now as if the interviewer doubted it."),
+        ("Choose one project and explain it end to end: problem, your part, result, and what broke.", "ownership",
+         "Which parts did you personally implement?"),
+        ("What number on your resume are you most proud of? How was it measured, and against what baseline?",
+         "measurement", "Could the improvement have come from something else?"),
+        ("Tell me about a resume project that failed or was abandoned. What did you learn?", "failure",
+         "What would you do differently today?"),
+        ("If I called your teammate on that project, what would they say you did?", "collaboration",
+         "Where would their account differ from yours?"),
+    ]
+    for prompt, competency, hint in generic:
+        if len(questions) >= count:
+            break
         questions.append(
             Question(
                 id=str(uuid.uuid4()),
                 kind="resume_defence",
-                prompt="Pick the hardest technical decision on your resume and defend it.",
-                competency="judgment",
-                follow_up_hint="What alternatives did you reject and why?",
+                prompt=prompt,
+                competency=competency,
+                follow_up_hint=hint,
             )
         )
 

@@ -114,7 +114,8 @@ export function Setup() {
   const [creds, setCreds] = useState<Credentials>({});
   const [busy, setBusy] = useState(false);
   const [verifying, setVerifying] = useState(false);
-  const [verified, setVerified] = useState(false);
+  // Verification is tied to the exact providers/keys checked; any change invalidates it.
+  const [verifiedKey, setVerifiedKey] = useState<string | null>(null);
   const [verifyMessage, setVerifyMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -194,20 +195,14 @@ export function Setup() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams.toString()]);
 
-  useEffect(() => {
-    if (!llm) {
-      setLlmModel("");
-      return;
-    }
-    const models = modelCatalog[llm] ?? LLM_MODELS[llm] ?? [];
-    setLlmModel(models[0]?.id ?? "");
-  }, [llm, modelCatalog]);
+  const providerKey = JSON.stringify([llm, llmModel, stt, tts, creds]);
+  const verified = verifiedKey === providerKey;
 
-  // Changing credentials or providers invalidates verification.
-  useEffect(() => {
-    setVerified(false);
-    setVerifyMessage(null);
-  }, [llm, llmModel, stt, tts, creds]);
+  function onLlmChange(next: LlmProvider | "") {
+    setLlm(next);
+    const models = next ? (modelCatalog[next] ?? LLM_MODELS[next] ?? []) : [];
+    setLlmModel(models[0]?.id ?? "");
+  }
 
   const filteredPacks = useMemo(() => {
     if (!roleId) return [];
@@ -331,12 +326,12 @@ export function Setup() {
           llm_model: llm === "mock" ? "" : llmModel,
         },
       });
-      setVerified(true);
+      setVerifiedKey(providerKey);
       setVerifyMessage(
         [result.llm.message, result.stt.message, result.tts.message].filter(Boolean).join(" · "),
       );
     } catch (err) {
-      setVerified(false);
+      setVerifiedKey(null);
       setError(err instanceof Error ? err.message : "Provider check failed");
     } finally {
       setVerifying(false);
@@ -434,7 +429,10 @@ export function Setup() {
                       {!roleId ? "Select a role first…" : "Select a pack…"}
                     </option>
                     {filteredPacks.map((pack) => (
-                      <option key={pack.id} value={pack.id}>{pack.name}</option>
+                      <option key={pack.id} value={pack.id}>
+                        {pack.name}
+                        {pack.depth === "starter" ? " (starter)" : ""}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -465,6 +463,9 @@ export function Setup() {
                 <p className="muted pack-blurb">
                   {selectedPack.description}
                   {selectedPack.rounds?.length ? ` · Rounds: ${selectedPack.rounds.join(", ")}` : ""}
+                  {selectedPack.depth === "starter"
+                    ? " · Starter pack: built from shared templates. With an LLM provider, questions are tailored to your resume and JD; offline it uses the generic bank. Contributions welcome."
+                    : ""}
                 </p>
               )}
 
@@ -573,7 +574,7 @@ export function Setup() {
                   LLM provider
                   <select
                     value={llm}
-                    onChange={(e) => setLlm(e.target.value as LlmProvider | "")}
+                    onChange={(e) => onLlmChange(e.target.value as LlmProvider | "")}
                   >
                     <option value="">Select LLM…</option>
                     {LLMS.map((provider) => {

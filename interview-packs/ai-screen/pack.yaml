@@ -1,0 +1,68 @@
+id: ai-screen
+version: "1.0.0"
+name: AI First-Round Screen
+description: >-
+  Rehearse the automated first round many employers now run (one-way video or a conversational AI
+  interviewer): short timed answers, no follow-ups, no second chances. Practise a clear headline in 90 seconds.
+role: general
+experience: entry-to-mid
+duration_minutes: 20
+interview:
+  type: ai_screen
+  difficulty: fixed
+  language: en
+  ai_assistance: prohibited
+rounds: [screen]
+modes:
+  - learn
+  - drill
+  - mock
+policy:
+  # Automated screens rarely ask follow-ups; the first answer is the one that counts.
+  max_followups: 0
+  allow_hints: true
+  allow_hints_in_mock: false
+  time_limit_seconds: 90
+evaluation:
+  rubric: ai-screen-v1
+  dimensions:
+    relevance: 30
+    structure: 25
+    specificity: 25
+    concision: 20
+warmup:
+  - kind: screen
+    prompt: Introduce yourself and the role you are applying for, in under 90 seconds.
+    competency: communication
+    follow_up_hint: Lead with the one thing you want them to remember.
+questions:
+  - kind: screen
+    prompt: Why are you interested in this role, and what makes you a fit based on the job description?
+    competency: motivation
+    follow_up_hint: Name two requirements from the JD and your evidence for each.
+  - kind: screen
+    prompt: Describe a project you are proud of. What was your part, and what was the result?
+    competency: ownership
+    follow_up_hint: Use 'I' for your actions and give one number.
+  - kind: screen
+    prompt: Tell me about a time you had to learn a new tool or concept quickly. How did you approach it?
+    competency: learning
+    follow_up_hint: What did you do in the first hour, and how did you check you understood it?
+  - kind: screen
+    prompt: Explain a technical concept from your field to someone non-technical.
+    competency: clarity
+    follow_up_hint: Use one analogy and one concrete example.
+  - kind: screen
+    prompt: Describe a disagreement with a teammate and how it was resolved.
+    competency: collaboration
+    follow_up_hint: What did you change your mind about, if anything?
+  - kind: screen
+    prompt: What is a mistake you made recently, and what did you change afterwards?
+    competency: self-awareness
+    follow_up_hint: Pick a real mistake with a real consequence.
+closing:
+  - kind: closing
+    prompt: Is there anything about your background we have not covered that is relevant to this role?
+    competency: narrative
+    follow_up_hint: Close with the strongest evidence you have not mentioned yet.
+license: CC-BY-4.0

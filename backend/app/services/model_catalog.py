@@ -83,10 +83,12 @@ PACK_TO_ROLE.update(
         "campus-hr": "campus-candidate",
         "system-design": "software-engineer",
         "backend-fresher-theory": "backend-engineer",
+        "ai-screen": "campus-candidate",
+        "ai-assisted-coding": "software-engineer",
     }
 )
 
-SHARED_PACKS = ["resume-defence", "behavioral-star", "campus-hr", "system-design"]
+SHARED_PACKS = ["resume-defence", "behavioral-star", "ai-screen", "ai-assisted-coding", "campus-hr", "system-design"]
 
 
 def packs_for_role(role_id: str) -> dict[str, list[str]]:

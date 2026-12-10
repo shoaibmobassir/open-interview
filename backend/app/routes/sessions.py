@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import threading
+
 from fastapi import APIRouter, File, Form, HTTPException, UploadFile
 from fastapi.responses import Response
 
@@ -13,8 +15,10 @@ from app.models import (
     ProviderCredentialsModel,
     ProviderStatus,
     Question,
+    Exchange,
     Report,
     SessionPublic,
+    SessionSummary,
     SpeakRequest,
     Turn,
     VerifyProvidersRequest,
@@ -73,6 +77,8 @@ def _public(session: Session) -> SessionPublic:
         analysis=session.analysis,
         rounds=session.rounds,
         agent_notes=session.agent_notes,
+        created_at=session.created_at,
+        has_report=bool(session.report),
     )
 
 
@@ -150,6 +156,9 @@ def packs() -> dict:
             "rounds": p.rounds,
             "allow_custom_role": p.allow_custom_role,
             "source": p.source,
+            # Folder packs are hand-written; catalog packs are assembled from shared templates.
+            "depth": "curated" if p.source == "folder" else "starter",
+            "question_bank_size": len(p.warmup) + len(p.questions) + len(p.closing),
             "suggested_role_id": PACK_TO_ROLE.get(p.id, "other"),
         }
         for p in list_packs()
@@ -166,6 +175,8 @@ async def parse_resume_route(
     data = await file.read()
     if not data:
         raise HTTPException(status_code=400, detail="Empty file")
+    if len(data) > 10 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Resume file is larger than 10 MB")
     settings = get_settings()
     if nvidia_api_key:
         settings = ProviderCredentials(nvidia_api_key=nvidia_api_key).merged_settings(settings)
@@ -245,6 +256,22 @@ def create_session(body: CreateSessionRequest) -> SessionPublic:
     return _public(session)
 
 
+@router.get("/sessions", response_model=list[SessionSummary])
+def list_sessions(user_id: str = "local", limit: int = 30) -> list[SessionSummary]:
+    return [
+        SessionSummary(
+            id=s.id,
+            role=s.role,
+            pack_id=s.pack_id,
+            mode=s.mode,
+            status=s.status,
+            created_at=s.created_at,
+            overall=(s.report or {}).get("overall"),
+        )
+        for s in store.list_for_user(user_id, limit=max(1, min(limit, 100)))
+    ]
+
+
 @router.get("/sessions/{session_id}", response_model=SessionPublic)
 def get_session(session_id: str) -> SessionPublic:
     session = store.get(session_id)
@@ -274,10 +301,17 @@ def submit_answer(session_id: str, body: AnswerRequest) -> AnswerResponse:
 
     question = session.questions[session.current_index]
     answer = body.answer_text.strip()
+    seconds = float(body.answer_seconds or 0)
 
     existing = next((t for t in session.turns if t.question_id == question.id), None)
     if existing:
+        # This answer responds to the follow-up asked last.
+        prompt = existing.follow_ups[-1] if session.active_followup_count and existing.follow_ups else question.prompt
         existing.answer = f"{existing.answer}\n\n{answer}".strip() if existing.answer else answer
+        existing.exchanges.append(
+            Exchange(prompt=prompt, answer=answer, seconds=seconds, is_follow_up=prompt != question.prompt)
+        )
+        existing.seconds += seconds
     else:
         existing = Turn(
             question_id=question.id,
@@ -285,7 +319,10 @@ def submit_answer(session_id: str, body: AnswerRequest) -> AnswerResponse:
             answer=answer,
             follow_ups=[],
             competency=question.competency,
+            kind=question.kind,
             intents=[],
+            exchanges=[Exchange(prompt=question.prompt, answer=answer, seconds=seconds)],
+            seconds=seconds,
         )
         session.turns.append(existing)
 
@@ -373,14 +410,36 @@ async def speak_text(session_id: str, body: SpeakRequest) -> Response:
     return Response(content=result.audio, media_type=result.mime_type)
 
 
+_report_locks: dict[str, threading.Lock] = {}
+_report_locks_guard = threading.Lock()
+
+
+def _report_lock(session_id: str) -> threading.Lock:
+    """Concurrent report requests (e.g. React StrictMode) must not score twice."""
+    with _report_locks_guard:
+        return _report_locks.setdefault(session_id, threading.Lock())
+
+
 @router.post("/sessions/{session_id}/report", response_model=Report)
-def finalize_report(session_id: str) -> Report:
+def finalize_report(session_id: str, force: bool = False) -> Report:
+    """Score the session once. Repeat calls return the stored report unless force=true.
+
+    Skill memory is updated only the first time, so refreshing the report page
+    (or React StrictMode's double effects) cannot double-count practice.
+    """
+    with _report_lock(session_id):
+        return _score_session(session_id, force)
+
+
+def _score_session(session_id: str, force: bool) -> Report:
     session = store.get(session_id)
     settings = _session_settings(session) if session else get_settings()
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
     if not session.turns:
         raise HTTPException(status_code=400, detail="No answers to score yet")
+    if session.report and not force:
+        return Report(**session.report)
 
     report = evaluation.evaluate_session(
         settings,
@@ -400,12 +459,14 @@ def finalize_report(session_id: str) -> Report:
         score = (ev.technical_score + ev.communication_score) // 2
         competencies.append((ev.competency, score, missing))
 
-    skill_memory.apply_report(
-        settings,
-        user_id=session.user_id,
-        competencies=competencies,
-        drills=report.drills,
-    )
+    if not session.skills_applied:
+        skill_memory.apply_report(
+            settings,
+            user_id=session.user_id,
+            competencies=competencies,
+            drills=report.drills,
+        )
+        session.skills_applied = True
 
     session.report = report.model_dump()
     session.status = "scored"

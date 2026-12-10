@@ -29,6 +29,14 @@ export type Question = {
   follow_up_hint: string;
   claim_text?: string;
   round?: string;
+  time_limit_seconds?: number;
+};
+
+export type Exchange = {
+  prompt: string;
+  answer: string;
+  seconds: number;
+  is_follow_up: boolean;
 };
 
 export type Turn = {
@@ -37,7 +45,10 @@ export type Turn = {
   answer: string;
   follow_ups: string[];
   competency?: string;
+  kind?: string;
   intents?: string[];
+  exchanges?: Exchange[];
+  seconds?: number;
 };
 
 export type Session = {
@@ -59,6 +70,18 @@ export type Session = {
   analysis?: string;
   rounds?: string[];
   agent_notes?: string[];
+  created_at?: number;
+  has_report?: boolean;
+};
+
+export type SessionSummary = {
+  id: string;
+  role: string;
+  pack_id: string;
+  mode: PracticeMode;
+  status: string;
+  created_at: number;
+  overall: number | null;
 };
 
 export type Pack = {
@@ -72,6 +95,8 @@ export type Pack = {
   rounds?: string[];
   allow_custom_role?: boolean;
   source?: string;
+  depth?: "curated" | "starter";
+  question_bank_size?: number;
 };
 
 export type RolePreset = { id: string; label: string };
@@ -105,6 +130,8 @@ export type Report = {
     competency: string;
     technical_score: number;
     communication_score: number;
+    seconds?: number;
+    words?: number;
     items: {
       demonstrated: string[];
       missing: string[];
@@ -113,6 +140,8 @@ export type Report = {
     }[];
   }[];
   drills: Drill[];
+  scoring?: "llm" | "signals";
+  scored_at?: number;
 };
 
 export type SkillProfile = {
@@ -295,9 +324,11 @@ function formatApiDetail(detail: unknown): string {
   return "Request failed";
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+// Calls that wait on an LLM, STT or document parser can take well over 25s.
+const SLOW_MS = 150_000;
+
+async function request<T>(path: string, init?: RequestInit, timeoutMs = 25_000): Promise<T> {
   const controller = new AbortController();
-  const timeoutMs = 25_000;
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   // Preserve caller signal if present.
   const external = init?.signal;
@@ -393,7 +424,7 @@ export const api = {
     return request<{ text: string; chars: number; parser: string }>("/api/resume/parse", {
       method: "POST",
       body: form,
-    });
+    }, SLOW_MS);
   },
   verifyProviders: (body: {
     llm_provider: LlmProvider;
@@ -411,7 +442,7 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    }),
+    }, SLOW_MS),
   createSession: (body: {
     role: string;
     level: Level;
@@ -434,9 +465,9 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    }),
+    }, SLOW_MS),
   getSession: (id: string) => request<Session>(`/api/sessions/${id}`),
-  answer: (id: string, answer_text: string, request_follow_up = true) =>
+  answer: (id: string, answer_text: string, request_follow_up = true, answer_seconds?: number) =>
     request<{
       transcript: string;
       follow_up: string | null;
@@ -448,15 +479,17 @@ export const api = {
     }>(`/api/sessions/${id}/answer`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ answer_text, request_follow_up }),
-    }),
+      body: JSON.stringify({ answer_text, request_follow_up, answer_seconds }),
+    }, SLOW_MS),
   transcribe: async (id: string, blob: Blob) => {
     const form = new FormData();
-    form.append("file", blob, "answer.webm");
+    // Safari records audio/mp4, Chrome/Firefox audio/webm — name the file to match.
+    const ext = blob.type.includes("mp4") ? "m4a" : blob.type.includes("ogg") ? "ogg" : "webm";
+    form.append("file", blob, `answer.${ext}`);
     return request<{ text: string; provider: string }>(`/api/sessions/${id}/transcribe`, {
       method: "POST",
       body: form,
-    });
+    }, SLOW_MS);
   },
   speak: async (id: string, text: string) => {
     const response = await fetch(`${API_BASE}/api/sessions/${id}/speak`, {
@@ -470,10 +503,13 @@ export const api = {
     }
     return response.blob();
   },
-  report: (id: string) =>
-    request<Report>(`/api/sessions/${id}/report`, {
+  /** Scores once on the server; repeat calls return the stored report. */
+  report: (id: string, force = false) =>
+    request<Report>(`/api/sessions/${id}/report${force ? "?force=true" : ""}`, {
       method: "POST",
-    }),
+    }, SLOW_MS),
+  sessions: (userId = "local") =>
+    request<SessionSummary[]>(`/api/sessions?user_id=${encodeURIComponent(userId)}`),
   skills: (userId = "local") => request<SkillProfile>(`/api/skills/${userId}`),
   completeDrill: (drillId: string, userId = "local") =>
     request<SkillProfile>(`/api/drills/${drillId}/complete`, {
@@ -493,5 +529,5 @@ export const api = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
-    }),
+    }, SLOW_MS),
 };

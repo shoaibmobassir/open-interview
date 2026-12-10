@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     interviewer_model: str = ""
     evaluator_model: str = ""
     default_llm_provider: str = "mock"
+    llm_timeout_seconds: float = 60.0
+
+    # Let the browser override the Ollama base URL. Keep True for local use; set False
+    # when the API is reachable by others, or callers can make the server fetch any URL.
+    allow_client_base_url: bool = True
 
     # Voice providers — BYOK
     deepgram_api_key: str = ""

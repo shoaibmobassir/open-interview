@@ -7,13 +7,11 @@ from pathlib import Path
 
 from app.config import Settings
 from app.models import Drill, SkillNode, SkillProfile
+from app.services.datadir import data_path
 
 
 def _db_path(settings: Settings) -> Path:
-    root = Path(__file__).resolve().parents[2]
-    data = root / settings.data_dir
-    data.mkdir(parents=True, exist_ok=True)
-    return data / "skills.sqlite3"
+    return data_path(settings, "skills.sqlite3")
 
 
 def _connect(settings: Settings) -> sqlite3.Connection:
@@ -150,7 +148,7 @@ def apply_report(
         for drill in drills[:5]:
             conn.execute(
                 """
-                INSERT OR REPLACE INTO drills (id, user_id, competency, prompt, why, completed, created_at)
+                INSERT OR IGNORE INTO drills (id, user_id, competency, prompt, why, completed, created_at)
                 VALUES (?, ?, ?, ?, ?, 0, ?)
                 """,
                 (drill.id, user_id, drill.competency, drill.prompt, drill.why, now),

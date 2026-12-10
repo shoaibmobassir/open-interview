@@ -56,6 +56,14 @@ export function ReportPage() {
         </div>
       </div>
 
+      {report.scoring === "signals" && (
+        <p className="panel muted" style={{ marginBottom: "1rem" }}>
+          <strong>Offline signal check, not a grade.</strong> No evaluator model was used, so these numbers only
+          reflect observable signals (a result, reasoning, an example, ownership, length, hedging), not whether your
+          answers were correct. Pick an LLM provider in Setup for a real assessment.
+        </p>
+      )}
+
       <div className="grid-2">
         <div className="panel" style={{ display: "flex", gap: "1.25rem", alignItems: "center" }}>
           <div className="score-ring" style={{ ["--score" as string]: report.overall }}>
@@ -116,13 +124,16 @@ export function ReportPage() {
           <div key={ev.question_id} style={{ marginBottom: "1.25rem", paddingBottom: "1rem", borderBottom: "1px solid var(--line)" }}>
             <strong>{ev.question}</strong>
             <p className="muted" style={{ margin: "0.25rem 0" }}>
-              {ev.competency} · technical {ev.technical_score} · communication {ev.communication_score}
+              {ev.competency} · substance {ev.technical_score} · delivery {ev.communication_score}
+              {ev.words ? ` · ${ev.words} words` : ""}
+              {ev.seconds ? ` · ${Math.round(ev.seconds)}s` : ""}
             </p>
             {ev.items.map((item, idx) => (
               <div key={`${ev.question_id}-${idx}`}>
                 <p style={{ fontStyle: "italic" }}>&ldquo;{item.quote}&rdquo;</p>
                 <p><strong>Demonstrated:</strong> {item.demonstrated.join(" ")}</p>
-                <p><strong>Missing:</strong> {item.missing.join(" ")}</p>
+                {item.missing.length > 0 && <p><strong>Missing:</strong> {item.missing.join(" ")}</p>}
+                <p className="muted"><strong>Drill:</strong> {item.recommended_drill.prompt}</p>
               </div>
             ))}
           </div>
@@ -132,19 +143,21 @@ export function ReportPage() {
       <div className="panel" style={{ marginTop: "1rem" }}>
         <h3 style={{ marginTop: 0, fontFamily: "var(--font-display)" }}>Transcript</h3>
         {session.turns.map((turn) => {
-          const parts = turn.answer.split(/\n\n+/).filter(Boolean);
-          const main = parts[0] ?? "";
-          const followAnswers = parts.slice(1);
+          const exchanges =
+            turn.exchanges && turn.exchanges.length
+              ? turn.exchanges
+              : [{ prompt: turn.question, answer: turn.answer, seconds: turn.seconds ?? 0, is_follow_up: false }];
           return (
             <div key={turn.question_id} style={{ marginBottom: "1rem" }}>
-              <strong>Q: {turn.question}</strong>
-              <p style={{ whiteSpace: "pre-wrap" }}>A: {main}</p>
-              {turn.follow_ups.map((fu, idx) => (
-                <div key={`${turn.question_id}-fu-${idx}`}>
-                  <p className="muted" style={{ marginBottom: "0.25rem" }}>Follow-up: {fu}</p>
-                  {followAnswers[idx] ? (
-                    <p style={{ whiteSpace: "pre-wrap" }}>A: {followAnswers[idx]}</p>
-                  ) : null}
+              {exchanges.map((ex, idx) => (
+                <div key={`${turn.question_id}-${idx}`} className={`transcript-exchange${ex.is_follow_up ? " follow" : ""}`}>
+                  <p style={{ margin: "0 0 0.25rem", whiteSpace: "pre-wrap" }}>
+                    <strong>{ex.is_follow_up ? "Follow-up" : "Q"}:</strong> {ex.prompt}
+                  </p>
+                  <p style={{ margin: 0, whiteSpace: "pre-wrap" }}>
+                    A: {ex.answer}
+                    {ex.seconds ? <span className="muted"> ({Math.round(ex.seconds)}s)</span> : null}
+                  </p>
                 </div>
               ))}
             </div>

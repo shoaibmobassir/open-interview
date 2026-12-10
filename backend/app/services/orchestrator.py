@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from app.config import Settings
 from app.models import Level, PracticeMode, Question
-from app.services.packs import PackMeta, PackQuestion, planned_questions
+from app.services.packs import ROUND_DEFAULTS, PackMeta, PackQuestion, planned_questions
 from app.services.providers.llm_router import LlmProvider, LlmRole, chat_json
 from app.services import resume_defence
 
@@ -16,23 +16,6 @@ class OrchestratorPlan:
     rounds: list[str]
     questions: list[Question]
     agent_notes: list[str]
-
-
-def _pack_to_questions(items: list[PackQuestion], count: int) -> list[Question]:
-    out: list[Question] = []
-    for item in items[:count]:
-        out.append(
-            Question(
-                id=str(uuid.uuid4()),
-                kind=item.kind,
-                prompt=item.prompt,
-                competency=item.competency,
-                follow_up_hint=item.follow_up_hint,
-                claim_text="",
-                round=getattr(item, "round", "") or item.kind,
-            )
-        )
-    return out
 
 
 def orchestrate_interview(
@@ -129,31 +112,45 @@ def orchestrate_interview(
                 agent_notes=[str(a) for a in (payload.get("agent_notes") or [])],
             )
 
-    # Deterministic multi-round assembly without LLM
-    assembled: list[Question] = []
-    for round_name in rounds:
-        round_qs = [q for q in seed if (q.round or q.kind) == round_name or q.round == round_name]
-        if not round_qs:
-            round_qs = [q for q in seed if q.kind == round_name]
-        for q in round_qs[: max(1, count // max(len(rounds), 1))]:
-            assembled.append(
-                Question(
-                    id=str(uuid.uuid4()),
-                    kind=q.kind,
-                    prompt=q.prompt.replace("this role", role),
-                    competency=q.competency,
-                    follow_up_hint=q.follow_up_hint,
-                    round=round_name,
-                )
-            )
+    # Deterministic multi-round assembly without LLM:
+    # opener first, closer last, rounds interleaved, topic questions before generic ones, no repeats.
+    def to_question(q: PackQuestion, round_name: str = "") -> Question:
+        return Question(
+            id=str(uuid.uuid4()),
+            kind=q.kind,
+            prompt=q.prompt.replace("this role", role),
+            competency=q.competency,
+            follow_up_hint=q.follow_up_hint,
+            round=round_name or q.round or q.kind,
+            time_limit_seconds=q.time_limit_seconds,
+        )
 
-    # If resume present, inject one defence question
-    if resume_text and not any(q.round == "resume_defence" for q in assembled):
+    seen: set[str] = set()
+
+    def fresh(items: list[PackQuestion]) -> list[PackQuestion]:
+        out = []
+        for q in items:
+            if q.prompt not in seen:
+                seen.add(q.prompt)
+                out.append(q)
+        return out
+
+    # Folder packs may list warmup/closing inline among their questions.
+    opener = fresh(pack.warmup[:1] or [q for q in pack.questions if q.kind == "warmup"][:1])
+    closer = fresh(pack.closing[:1] or [q for q in pack.questions if q.kind == "closing"][:1]) if count >= 5 else []
+    core = fresh(list(pack.questions))
+    queues = {r: [q for q in core if (q.round or q.kind) == r] for r in rounds}
+    queued = {id(q) for qs in queues.values() for q in qs}
+    leftovers = [q for q in core if id(q) not in queued]
+
+    assembled: list[Question] = [to_question(q, "hr" if q.kind == "hr" else "") for q in opener]
+
+    probes_resume = pack.interview.get("type") not in {"ai_screen", "code_review"}
+    if probes_resume and resume_text and "resume_defence" not in queues:
         claims = resume_defence.extract_claims_heuristic(resume_text)
         if claims:
             claim = claims[0]
-            assembled.insert(
-                1,
+            assembled.append(
                 Question(
                     id=str(uuid.uuid4()),
                     kind="resume_defence",
@@ -162,13 +159,22 @@ def orchestrate_interview(
                     follow_up_hint="What failed, and what did you learn?",
                     claim_text=claim.text,
                     round="resume_defence",
-                ),
+                )
             )
 
-    if len(assembled) < count:
-        assembled.extend(_pack_to_questions(seed, count - len(assembled)))
+    slots = count - len(assembled) - len(closer)
+    while slots > 0 and any(queues.values()):
+        for round_name in rounds:
+            if slots <= 0:
+                break
+            if queues.get(round_name):
+                assembled.append(to_question(queues[round_name].pop(0), round_name))
+                slots -= 1
+    for q in leftovers[: max(slots, 0)]:
+        assembled.append(to_question(q))
+        slots -= 1
+    assembled.extend(to_question(q) for q in closer)
 
-    # Ensure HR opener for campus/hr packs
     if "hr" in rounds and assembled and assembled[0].round != "hr":
         assembled.insert(
             0,
@@ -181,6 +187,13 @@ def orchestrate_interview(
                 round="hr",
             ),
         )
+    # Small banks: top up from the shared pool (never repeat a question in one interview).
+    pool = fresh([PackQuestion(**q, round=r) for r, qs in ROUND_DEFAULTS.items() for q in qs])
+    preferred = [q for q in pool if q.round in rounds] + [q for q in pool if q.round not in rounds]
+    for q in preferred:
+        if len(assembled) >= count:
+            break
+        assembled.insert(len(assembled) - len(closer), to_question(q))
 
     return OrchestratorPlan(
         analysis=(

@@ -1,22 +1,20 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../api";
-import type { SkillProfile } from "../api";
+import type { SessionSummary, SkillProfile } from "../api";
 
 export function Dashboard() {
   const [profile, setProfile] = useState<SkillProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
+  const [history, setHistory] = useState<SessionSummary[]>([]);
 
-  function refresh() {
+  useEffect(() => {
     api
       .skills("local")
       .then(setProfile)
       .catch((err) => setError(err instanceof Error ? err.message : "Could not load skills"));
-  }
-
-  useEffect(() => {
-    refresh();
+    api.sessions("local").then(setHistory).catch(() => undefined);
   }, []);
 
   async function markDone(drillId: string) {
@@ -126,6 +124,32 @@ export function Dashboard() {
             ))
           )}
         </div>
+      </div>
+
+      <div className="panel" style={{ marginTop: "1rem" }}>
+        <h3 style={{ marginTop: 0, fontFamily: "var(--font-display)" }}>Practice history</h3>
+        {history.length === 0 ? (
+          <p className="muted">No sessions yet.</p>
+        ) : (
+          <ul className="list-clean">
+            {history.map((s) => {
+              const finished = s.status === "scored" || s.status === "complete";
+              return (
+                <li key={s.id} style={{ marginBottom: "0.5rem" }}>
+                  <Link to={finished ? `/report/${s.id}` : `/room/${s.id}`}>
+                    {new Date(s.created_at * 1000).toLocaleDateString()} · {s.role} · {s.pack_id} · {s.mode}
+                  </Link>{" "}
+                  <span className="muted">
+                    {s.overall != null ? `score ${s.overall}` : finished ? "ready to score" : "in progress"}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="muted" style={{ marginBottom: 0 }}>
+          Compare the same pack over time, not one score in isolation.
+        </p>
       </div>
 
       {error && <p className="error">{error}</p>}

@@ -13,9 +13,9 @@ Reviewed as a first-time user who clones the repo on a Saturday afternoon and as
 
 ## What would get roasted in public
 
-1. **Pack depth varies** — folder packs have rich banks; many catalog packs synthesize from topic templates. Label that in the UI/docs so contributors know where to deepen content.
+1. **Pack depth varies** — folder packs have rich banks; many catalog packs synthesize from topic templates. Now labelled *curated* vs *starter* in the API and Setup.
 2. **Voice quality ≠ SaaS** — Cartesia/Deepgram/ElevenLabs work when keyed; mock STT/TTS is text-only. Do not market “voice interviewer” without saying BYOK.
-3. **LLM quality is the user’s bill** — mock eval is deterministic scaffolding. Real coaching needs a real model; set expectations in the README hero, not only in PRODUCT.md.
+3. **LLM quality is the user’s bill** — the offline report is a labelled signal check that no longer rewards length; real coaching needs a real model. Stated in the README hero and on the report.
 4. **Ollama in Docker** — needs host networking / `host.docker.internal`; first-time users will file “Ollama not found” issues. Documented in README; keep it loud.
 5. **No auth / multi-user** — local skill memory is per `user_id=local`. Fine for v1; say so so nobody expects team analytics.
 
@@ -25,8 +25,8 @@ Reviewed as a first-time user who clones the repo on a Saturday afternoon and as
 - [x] Docker compose path
 - [x] Role/pack sync in Setup
 - [ ] One golden screenshot GIF of Learn → Room → Report
-- [ ] CONTRIBUTING.md with pack authoring template
-- [ ] CI: pytest + frontend typecheck on PR
+- [x] CONTRIBUTING.md with pack authoring template
+- [x] CI: pytest + frontend typecheck on PR (`.github/workflows/ci.yml`)
 
 ## Verdict
 

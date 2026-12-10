@@ -36,3 +36,16 @@ Deferred: coding IDE, whiteboard, LiveKit rewrite, InterviewBench, Next.js migra
 3. Practice follow-ups deliberately.
 4. Review evidence quotes, not vibes.
 5. Spaced re-test on the same competency with a new prompt.
+
+## December 2026 update (see `docs/RESEARCH.md`)
+
+- **Practise both halves of the modern interview:** timed AI first-round screens (`ai-screen` pack, no
+  follow-ups) and probing human rounds. AI-assisted coding rounds get their own pack (`ai-assisted-coding`).
+- **Time is part of the skill:** every question carries a soft time budget by kind. The room shows it, and
+  answers record their duration.
+- **Offline scoring is a signal check, not a grade:** results, reasoning, examples, ownership, length fit and
+  hedging. It never rewards length. LLM scores are clamped, and quotes are verified verbatim against the
+  transcript.
+- **A report is scored once:** refreshing never re-scores or double-counts skill memory. Re-scoring is explicit
+  (`POST /report?force=true`).
+- **Integrity:** no live-interview assistance features, ever (CONTRIBUTING.md).

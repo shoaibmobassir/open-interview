@@ -36,6 +36,8 @@ class ProviderCredentials:
             "evaluator_model": self.evaluator_model or self.llm_model,
             "ollama_base_url": self.ollama_base_url,
         }
+        if not settings.allow_client_base_url:
+            mapping.pop("ollama_base_url")
         for key, value in mapping.items():
             if value:
                 data[key] = value

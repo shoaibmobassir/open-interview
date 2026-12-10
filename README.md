@@ -4,15 +4,19 @@
 
 Practice realistic interviews, get evidence-grounded feedback, and improve through prescribed drills — without paying for another mock-interview SaaS. Built for students and early-career professionals who can solve problems offline but freeze, ramble, or fail to defend their own resume under pressure.
 
-See [`docs/PRODUCT.md`](./docs/PRODUCT.md) for research → decisions, [`AUDIT.md`](./AUDIT.md) for the rewrite rationale, and [`docs/CUSTOMER_REVIEW.md`](./docs/CUSTOMER_REVIEW.md) for an honest customer/OSS quality pass.
+**Honest about what it is:** with no keys it runs fully offline. The interviewer still asks targeted follow-ups, but the report is a *signal check* (result? reasoning? ownership? length? hedging?), not a grade. Real assessment needs an LLM you choose (cloud with your key, or local via Ollama). Voice needs a speech provider key.
+
+**A practice gym, not a copilot.** OpenInterview will never ship features that help during a real interview.
+
+See [`docs/RESEARCH.md`](./docs/RESEARCH.md) for how interviews changed in 2025–26 and what this system is designed around, [`docs/PRODUCT.md`](./docs/PRODUCT.md) for decisions, [`AUDIT.md`](./AUDIT.md) for the rewrite rationale, and [`docs/CUSTOMER_REVIEW.md`](./docs/CUSTOMER_REVIEW.md) for an honest customer/OSS quality pass.
 
 ## Improvement loop
 
 1. **Insights (optional)** — paste a company JD → topics, question types, company profile signals, and a day-by-day prep roadmap; jump into the matching pack.
 2. **Setup** — pick a role (interview pack syncs automatically), Learn / Drill / Mock, resume + JD, LLM + voice.
-3. **Room** — adaptive interviewer (probe, clarify, escalate, advance). Mock never hints; Learn may coach structure.
-4. **Debrief** — quotes from your answers, separate technical vs communication scores, 3 drills.
-5. **Skills** — local skill memory + spaced follow-up practice.
+3. **Room** — adaptive interviewer (probe, clarify, escalate, advance) with a per-answer time budget. Mock never hints; Learn may coach structure.
+4. **Debrief** — verbatim quotes from your answers (checked against your transcript), substance vs delivery scores, 3 drills aimed at your weakest signals. Scored once; refreshing never double-counts.
+5. **Skills** — local skill memory, pending drills and practice history (sessions are saved in local SQLite; API keys never are).
 
 ## Providers (BYOK)
 
@@ -71,17 +75,25 @@ npm run dev
 Open http://127.0.0.1:5173 — mock mode needs zero keys.
 
 ```bash
-cd backend && . .venv/bin/activate && PYTHONPATH=. pytest -q
+cd backend && . .venv/bin/activate && pip install -r requirements-dev.txt && PYTHONPATH=. pytest -q
+cd frontend && npm run lint && npm run build   # what CI runs
 ```
+
+## Security and privacy
+
+- Local-first: sessions and skills are stored in `backend/data/` (or `/data` in Docker). Keys you paste are held in memory for the session only.
+- Docker binds to `127.0.0.1`. The API uses any keys in `.env`, so **don't expose it publicly**. If you must, set `ALLOW_CLIENT_BASE_URL=false` and put auth in front of it; there is no multi-user auth.
+- Resumes, JDs and answers are sent only to the providers you select.
 
 ## Interview Packs
 
 Community-extensible YAML under [`interview-packs/`](./interview-packs/):
 
-- Folder packs (`pack.yaml`) plus compact entries in `catalog.yaml` (AI, ML, campus HR, system design, …)
-- Role presets map 1:1 to a primary pack (e.g. **AI Engineer** → `ai-engineer`)
+- **Curated** folder packs (`pack.yaml`): Backend Fresher Theory, Behavioral STAR, Resume Defence, **AI First-Round Screen** (90-second answers, no follow-ups, like automated screens), **AI-Assisted Coding Review** (find and fix bugs in AI-written code, like the newer coding rounds).
+- **Starter** packs in `catalog.yaml` (AI, ML, data, PM, campus HR, system design, …) are assembled from shared templates; with an LLM they are tailored to your resume and JD. Turning one into a curated pack is a great first PR.
+- Role presets map to a primary pack (e.g. **AI Engineer** → `ai-engineer`).
 
-Add a folder with `pack.yaml` or a catalog entry and open a PR. Original practice content only; no leaked company questions.
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for the pack format and checklist. Original practice content only; no leaked company questions.
 
 ## Useful references (patterns, not clones)
 

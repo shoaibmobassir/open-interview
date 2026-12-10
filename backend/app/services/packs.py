@@ -119,12 +119,14 @@ class PackQuestion(BaseModel):
     competency: str = "general"
     follow_up_hint: str = ""
     round: str = ""
+    time_limit_seconds: int = 0  # 0 = use the pack/kind default
 
 
 class PackPolicy(BaseModel):
     max_followups: int = 2
     allow_hints: bool = True
     allow_hints_in_mock: bool = False
+    time_limit_seconds: int = 0  # soft per-answer budget; 0 = default by question kind
 
 
 class PackMeta(BaseModel):
@@ -159,12 +161,14 @@ def _load_yaml(path: Path) -> dict[str, Any]:
 
 def _questions_from_catalog(item: dict[str, Any]) -> list[PackQuestion]:
     out: list[PackQuestion] = []
+    # Topic-specific questions first, so they win over generic round defaults.
+    for topic in item.get("topics") or []:
+        for q in TOPIC_QUESTIONS.get(topic, []):
+            kind_round = q["kind"] if q["kind"] in (item.get("rounds") or []) else "technical"
+            out.append(PackQuestion(**q, round=kind_round))
     for round_name in item.get("rounds") or ["technical"]:
         for q in ROUND_DEFAULTS.get(round_name, ROUND_DEFAULTS["technical"]):
             out.append(PackQuestion(**q, round=round_name))
-    for topic in item.get("topics") or []:
-        for q in TOPIC_QUESTIONS.get(topic, []):
-            out.append(PackQuestion(**q, round="technical"))
     # Deduplicate prompts
     seen: set[str] = set()
     unique: list[PackQuestion] = []

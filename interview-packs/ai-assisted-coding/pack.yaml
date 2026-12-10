@@ -1,0 +1,98 @@
+id: ai-assisted-coding
+version: "1.0.0"
+name: AI-Assisted Coding Review
+description: >-
+  The newer coding round: an assistant wrote the code, and you must explain it, find what is wrong, and decide
+  what to ship. Tests code comprehension and judgement rather than typing speed. All snippets are original.
+role: software-engineer
+experience: entry-to-mid
+duration_minutes: 40
+interview:
+  type: code_review
+  difficulty: adaptive
+  language: en
+  ai_assistance: simulated
+rounds: [code_review]
+modes:
+  - learn
+  - drill
+  - mock
+policy:
+  max_followups: 2
+  allow_hints: true
+  allow_hints_in_mock: false
+evaluation:
+  rubric: ai-assisted-coding-v1
+  dimensions:
+    bug_finding: 30
+    explanation: 25
+    verification: 25
+    judgement: 20
+warmup:
+  - kind: hr
+    prompt: How do you use AI coding assistants today, and where have they misled you?
+    competency: ai-judgement
+    follow_up_hint: Give one specific time you caught an assistant being wrong.
+questions:
+  - kind: code_review
+    competency: correctness
+    prompt: |
+      An assistant wrote this to remove duplicates from a list while keeping the original order. Review it.
+      ```python
+      def dedupe(items):
+          return list(set(items))
+      ```
+    follow_up_hint: Write the fix out loud, and say what input would have caught the bug in a test.
+  - kind: code_review
+    competency: edge-cases
+    prompt: |
+      Pages are numbered from 1 in the UI. The assistant wrote this paginator. What happens on page 1, and on the last page?
+      ```python
+      def get_page(rows, page, size=20):
+          start = page * size
+          return rows[start:start + size]
+      ```
+    follow_up_hint: Which test cases would you add before trusting any fix?
+  - kind: code_review
+    competency: python-semantics
+    prompt: |
+      This helper passed the assistant's own test, but users report tags leaking between requests. Why?
+      ```python
+      def add_tag(tag, tags=[]):
+          tags.append(tag)
+          return tags
+      ```
+    follow_up_hint: Why did a single test not catch it?
+  - kind: code_review
+    competency: security
+    prompt: |
+      The assistant generated this lookup for a search box. Would you approve the pull request?
+      ```python
+      def find_user(conn, name):
+          return conn.execute(f"SELECT * FROM users WHERE name = '{name}'").fetchall()
+      ```
+    follow_up_hint: Show the safe version and name the class of bug.
+  - kind: code_review
+    competency: concurrency
+    prompt: |
+      The assistant says this downloads all URLs concurrently. Is that true? How would you check?
+      ```python
+      async def fetch_all(client, urls):
+          results = []
+          for url in urls:
+              results.append(await client.get(url))
+          return results
+      ```
+    follow_up_hint: How do you bound concurrency so you do not hit a rate limit?
+  - kind: code_review
+    competency: testing
+    prompt: >-
+      You asked an assistant to write tests for a pricing function. It ran the function and asserted whatever it
+      returned. What is wrong with that, and how would you write the tests instead?
+    follow_up_hint: Where do the expected values come from in a good test?
+closing:
+  - kind: closing
+    prompt: What is your rule for when AI-generated code is safe to merge?
+    competency: ai-judgement
+    follow_up_hint: What would you always check by hand, no matter how confident the assistant sounds?
+license: CC-BY-4.0

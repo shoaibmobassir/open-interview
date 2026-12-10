@@ -146,6 +146,8 @@ def chat_text(
         response = completion(
             messages=messages,
             temperature=temperature,
+            timeout=settings.llm_timeout_seconds,
+            num_retries=1,
             **_litellm_kwargs(settings, provider, model),
         )
         text = (response.choices[0].message.content or "").strip()
