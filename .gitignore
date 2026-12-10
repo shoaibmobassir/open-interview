@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+backend/.pytest_cache/
+backend/data/
+frontend/dist/
+*.webm
+*.wav
+*.mp3
+*.sqlite3

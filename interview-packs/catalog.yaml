@@ -1,0 +1,179 @@
+# Compact catalog — loaded alongside folder packs. Original practice content only.
+packs:
+  - id: ai-engineer
+    name: AI Engineer
+    description: LLMs, RAG, agents, evaluation, production ML systems, and AI-assisted engineering judgment.
+    role: AI Engineer
+    experience: mid
+    duration_minutes: 45
+    rounds: [resume_defence, technical, behavioral]
+    topics: [llms, rag, agents, evaluation, latency, safety]
+  - id: ml-engineer
+    name: ML Engineer
+    description: Training pipelines, feature stores, model serving, monitoring, and experiment design.
+    role: ML Engineer
+    experience: mid
+    duration_minutes: 45
+    rounds: [resume_defence, technical, behavioral]
+    topics: [training, serving, features, drift, metrics]
+  - id: data-scientist
+    name: Data Scientist
+    description: Statistics, experimentation, modeling choices, storytelling with data, and stakeholder communication.
+    role: Data Scientist
+    experience: mid
+    duration_minutes: 40
+    rounds: [behavioral, technical, resume_defence]
+    topics: [statistics, ab-testing, modeling, sql, communication]
+  - id: data-analyst
+    name: Data Analyst
+    description: SQL, dashboards, KPI definition, stakeholder questions, and clean analytical thinking.
+    role: Data Analyst
+    experience: entry-to-mid
+    duration_minutes: 35
+    rounds: [hr, technical, behavioral]
+    topics: [sql, dashboards, kpis, storytelling]
+  - id: data-engineer
+    name: Data Engineer
+    description: Pipelines, warehouses, reliability, schema design, and batch vs streaming trade-offs.
+    role: Data Engineer
+    experience: mid
+    duration_minutes: 40
+    rounds: [resume_defence, technical]
+    topics: [etl, warehouses, streaming, quality]
+  - id: frontend-engineer
+    name: Frontend Engineer
+    description: UI architecture, accessibility, performance, state management, and product collaboration.
+    role: Frontend Engineer
+    experience: mid
+    duration_minutes: 40
+    rounds: [resume_defence, technical, behavioral]
+    topics: [react, performance, a11y, state]
+  - id: fullstack-engineer
+    name: Full-Stack Engineer
+    description: End-to-end ownership across API, UI, data, and shipping under constraints.
+    role: Full-Stack Engineer
+    experience: mid
+    duration_minutes: 45
+    rounds: [resume_defence, technical, behavioral]
+    topics: [apis, ui, databases, delivery]
+  - id: devops-sre
+    name: DevOps / SRE
+    description: Reliability, observability, incidents, CI/CD, and infrastructure trade-offs.
+    role: DevOps Engineer
+    experience: mid
+    duration_minutes: 40
+    rounds: [technical, behavioral, resume_defence]
+    topics: [ci-cd, kubernetes, observability, incidents]
+  - id: security-engineer
+    name: Security Engineer
+    description: Threat modeling, appsec, secure design reviews, and incident response judgment.
+    role: Security Engineer
+    experience: mid
+    duration_minutes: 40
+    rounds: [technical, resume_defence, behavioral]
+    topics: [threat-model, appsec, authn, response]
+  - id: cloud-engineer
+    name: Cloud Engineer
+    description: Cloud architecture, cost, networking, IAM, and operational excellence.
+    role: Cloud Engineer
+    experience: mid
+    duration_minutes: 40
+    rounds: [technical, resume_defence]
+    topics: [aws, networking, iam, cost]
+  - id: mobile-engineer
+    name: Mobile Engineer
+    description: iOS/Android architecture, offline sync, performance, and release quality.
+    role: Mobile Engineer
+    experience: mid
+    duration_minutes: 40
+    rounds: [resume_defence, technical, behavioral]
+    topics: [mobile-arch, offline, performance, releases]
+  - id: qa-sdet
+    name: QA / SDET
+    description: Test strategy, automation, risk-based coverage, and quality advocacy.
+    role: SDET
+    experience: mid
+    duration_minutes: 35
+    rounds: [technical, behavioral]
+    topics: [test-strategy, automation, flaky-tests, risk]
+  - id: product-manager
+    name: Product Manager
+    description: Product sense, prioritization, metrics, stakeholder alignment, and execution.
+    role: Product Manager
+    experience: mid
+    duration_minutes: 40
+    rounds: [behavioral, case, resume_defence]
+    topics: [prioritization, metrics, discovery, tradeoffs]
+  - id: product-designer
+    name: Product Designer
+    description: Design process, research synthesis, critique, and collaboration with engineering.
+    role: Product Designer
+    experience: mid
+    duration_minutes: 35
+    rounds: [behavioral, resume_defence]
+    topics: [research, critique, systems, collaboration]
+  - id: system-design
+    name: System Design
+    description: Requirements, APIs, data models, scaling, bottlenecks, and explicit trade-offs.
+    role: Software Engineer
+    experience: mid-to-senior
+    duration_minutes: 45
+    rounds: [system_design, behavioral]
+    topics: [requirements, scaling, storage, consistency]
+  - id: campus-hr
+    name: Campus HR Round
+    description: Introduction, motivation, strengths/weaknesses, teamwork, and salary/culture fit practice.
+    role: Campus Candidate
+    experience: entry-level
+    duration_minutes: 25
+    rounds: [hr, behavioral]
+    topics: [introduction, motivation, teamwork, strengths]
+  - id: campus-technical
+    name: Campus Technical Round
+    description: CS fundamentals, DSA thinking aloud, projects, and follow-up pressure for placements.
+    role: Campus Candidate
+    experience: entry-level
+    duration_minutes: 40
+    rounds: [resume_defence, technical, hr]
+    topics: [dsa, os, dbms, networks, projects]
+  - id: consulting-case
+    name: Consulting Case
+    description: Structured problem solving, guesstimates, business cases, and clear communication.
+    role: Consultant
+    experience: entry-to-mid
+    duration_minutes: 40
+    rounds: [case, behavioral]
+    topics: [structure, guesstimate, recommendation]
+  - id: embedded-engineer
+    name: Embedded / Firmware
+    description: Constrained systems, peripherals, debugging, and reliability under hardware limits.
+    role: Embedded Engineer
+    experience: mid
+    duration_minutes: 40
+    rounds: [technical, resume_defence]
+    topics: [rtos, peripherals, debugging, power]
+  - id: research-scientist
+    name: Research / Applied Scientist
+    description: Paper-level reasoning, experiment design, baselines, and translating research to product.
+    role: Research Scientist
+    experience: mid-to-senior
+    duration_minutes: 45
+    rounds: [resume_defence, technical, behavioral]
+    topics: [experiments, baselines, novelty, productization]
+  - id: sales-solutions
+    name: Solutions / Pre-Sales
+    description: Discovery, demo narrative, objection handling, and technical credibility with customers.
+    role: Solutions Engineer
+    experience: mid
+    duration_minutes: 35
+    rounds: [behavioral, resume_defence]
+    topics: [discovery, demo, objections]
+  - id: custom-other
+    name: Custom / Other
+    description: Bring your own role title. The orchestrator builds HR + technical + resume rounds from your JD and resume.
+    role: Other
+    experience: any
+    duration_minutes: 40
+    rounds: [hr, resume_defence, technical, behavioral]
+    topics: [custom]
+    allow_custom_role: true

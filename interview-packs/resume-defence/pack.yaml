@@ -1,0 +1,39 @@
+id: resume-defence
+version: "1.0.0"
+name: Resume Defence
+description: Interrogate projects, metrics, ownership, and failure modes claimed on the resume.
+role: software-engineer
+experience: entry-to-mid
+duration_minutes: 30
+interview:
+  type: resume_defence
+  difficulty: adaptive
+  language: en
+  ai_assistance: prohibited
+modes:
+  - learn
+  - drill
+  - mock
+policy:
+  max_followups: 3
+  allow_hints: true
+  allow_hints_in_mock: false
+evaluation:
+  rubric: resume-defence-v1
+  dimensions:
+    technical_correctness: 25
+    ownership: 25
+    depth: 20
+    communication: 20
+    handling_followups: 10
+warmup:
+  - kind: warmup
+    prompt: Give a two-minute overview of your background and the work you want to be known for.
+    competency: communication
+    follow_up_hint: Which project best represents your judgment under uncertainty?
+closing:
+  - kind: closing
+    prompt: What would you want a hiring manager to remember about your strongest project?
+    competency: narrative
+    follow_up_hint: What evidence would convince a skeptical interviewer?
+license: CC-BY-4.0

@@ -1,0 +1,48 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Set WITH_DOCLING=0 for a faster slim image (pdfplumber only).
+        WITH_DOCLING: ${WITH_DOCLING:-1}
+    ports:
+      - "8789:8789"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CORS_ORIGINS: "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8789,http://127.0.0.1:8789"
+      DEFAULT_RESUME_PARSER: docling
+      DATA_DIR: /data
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - oi-data:/data
+      - ./interview-packs:/interview-packs:ro
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8789/api/health"]
+      interval: 20s
+      timeout: 5s
+      retries: 10
+      start_period: 90s
+
+  web:
+    image: node:22-bookworm
+    working_dir: /web
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0 --port 5173"
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_BASE: http://127.0.0.1:8789
+    volumes:
+      - ./frontend:/web
+      - web-node-modules:/web/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  oi-data:
+  web-node-modules:

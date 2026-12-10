@@ -1,0 +1,58 @@
+id: backend-fresher-theory
+version: "1.0.0"
+name: Backend Fresher Theory
+description: CS fundamentals conversation for campus and early-career backend roles — databases, networking, OS, APIs.
+role: software-engineer
+experience: entry-level
+duration_minutes: 40
+interview:
+  type: technical
+  difficulty: adaptive
+  language: en
+  ai_assistance: prohibited
+modes:
+  - learn
+  - drill
+  - mock
+policy:
+  max_followups: 3
+  allow_hints: true
+  allow_hints_in_mock: false
+evaluation:
+  rubric: backend-fresher-v1
+  dimensions:
+    technical_correctness: 35
+    problem_solving: 25
+    communication: 20
+    depth: 10
+    handling_followups: 10
+questions:
+  - kind: warmup
+    prompt: Give me a two-minute overview of your background and what you want from a backend role.
+    competency: communication
+    follow_up_hint: Why backend rather than full-stack or frontend?
+  - kind: technical
+    prompt: What is an index in a relational database, and when would you avoid adding one?
+    competency: databases
+    follow_up_hint: How do indexes affect writes, and what does EXPLAIN tell you?
+  - kind: technical
+    prompt: Explain the difference between TCP and UDP, and when you would choose each.
+    competency: networking
+    follow_up_hint: How does HTTPS sit on top of this picture?
+  - kind: technical
+    prompt: What happens when you type a URL into a browser and press enter?
+    competency: systems
+    follow_up_hint: Where can latency hide in that path?
+  - kind: technical
+    prompt: How would you design a simple rate limiter for a public API?
+    competency: backend-design
+    follow_up_hint: What breaks if two requests increment the counter at once?
+  - kind: technical
+    prompt: Explain process vs thread, and why that matters for a web server.
+    competency: operating-systems
+    follow_up_hint: What is a race condition, with a concrete example?
+  - kind: closing
+    prompt: What questions do you have about how this team ships backend changes?
+    competency: curiosity
+    follow_up_hint: Ask about on-call, reviews, or production ownership.
+license: CC-BY-4.0

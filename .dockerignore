@@ -1,0 +1,13 @@
+**/__pycache__
+**/.pytest_cache
+**/.venv
+**/node_modules
+**/dist
+.git
+.env
+*.pyc
+.DS_Store
+frontend/dist
+backend/.venv
+**/*.md
+!README.md

@@ -1,0 +1,54 @@
+id: behavioral-star
+version: "1.0.0"
+name: Behavioral STAR Practice
+description: Practice structured storytelling — Situation, Task, Action, Result — with adaptive probes.
+role: general
+experience: entry-to-mid
+duration_minutes: 35
+interview:
+  type: behavioral
+  difficulty: adaptive
+  language: en
+  ai_assistance: prohibited
+modes:
+  - learn
+  - drill
+  - mock
+policy:
+  max_followups: 2
+  allow_hints: true
+  allow_hints_in_mock: false
+evaluation:
+  rubric: behavioral-star-v1
+  dimensions:
+    structure: 25
+    specificity: 25
+    ownership: 20
+    communication: 20
+    handling_followups: 10
+questions:
+  - kind: behavioral
+    prompt: Tell me about a time you disagreed with a teammate and how you resolved it.
+    competency: collaboration
+    follow_up_hint: What would you do differently with the same disagreement today?
+  - kind: behavioral
+    prompt: Describe a project that slipped. How did you communicate and recover?
+    competency: ownership
+    follow_up_hint: Who did you loop in, and when?
+  - kind: behavioral
+    prompt: Walk me through a decision you made with incomplete information.
+    competency: judgment
+    follow_up_hint: What signals told you it was good enough to move?
+  - kind: behavioral
+    prompt: Tell me about feedback that was hard to hear. What changed afterward?
+    competency: growth
+    follow_up_hint: How did others notice the change?
+  - kind: behavioral
+    prompt: Describe a time you influenced without formal authority.
+    competency: leadership
+    follow_up_hint: What resisted your idea, and how did you handle it?
+  - kind: closing
+    prompt: What questions do you have for us about how this team gives feedback?
+    competency: curiosity
+    follow_up_hint: Ask something specific about working norms.
+license: CC-BY-4.0
