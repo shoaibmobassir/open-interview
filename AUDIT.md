@@ -1,6 +1,6 @@
 # Audit: original `AI-Interview` → OpenInterview
 
-PM + candidate lens on [shoaibmobassir/AI-Interview](https://github.com/shoaibmobassir/AI-Interview). This rewrite lives in `cursor/open-interview` and is built from scratch.
+PM + candidate lens on [shoaibmobassir/AI-Interview](https://github.com/shoaibmobassir/AI-Interview). This rewrite lives at [shoaibmobassir/open-interview](https://github.com/shoaibmobassir/open-interview) and is built from scratch.
 
 ## Sanity check — what was broken
 
